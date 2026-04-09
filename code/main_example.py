@@ -1,26 +1,28 @@
 '''Module 3: count black and white pixels and compute the percentage of white pixels in a .jpg image and extrapolate points'''
 
-from termcolor import colored
+from termcolor import colored #import all the tools
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import interp1d
 import pandas as pd
+import timeit
+
 
 # Load the images you want to analyze
 
 filenames = [
-    r"../images/MASK_SK658 Llobe ch010039.jpg",
-    r"../images/MASK_SK658 Slobe ch010066.jpg",
-    r"../images/MASK_SK658 Slobe ch010147.jpg",
-    r"../images/MASK_SK658 Slobe ch010110.jpg",
-    r"../images/MASK_SK658 Slobe ch010130.jpg",
-    r"../images/MASK_SK658 Slobe ch010114.jpg",
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010017.jpg", #defining the path to the images
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010018.jpg",
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010019.jpg",
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010021.jpg",
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010022.jpg",
+    r"/Users/zain/Documents/GitHub/Module-3-Fibrosis_Luke_Zain/images/MASK_Sk658 Llobe ch010023.jpg",
 ]
 
 # Enter the depth of each image (in the same order that the images are listed above; you can find these in the .csv file provided to you which is tilted: "Filenames and Depths for Students")
 
-depths = [
+depths = [ #defining the depths
     15,
     1000,
     3000,
@@ -31,33 +33,33 @@ depths = [
 
 # Make the lists that will be used
 
-images = []
+images = [] #Initializing the storage for the data
 white_counts = []
 black_counts = []
 white_percents = []
 
 # Build the list of all the images you are analyzing
 
-for filename in filenames:
+for filename in filenames: #load the photos 
     img = cv2.imread(filename, 0)
     images.append(img)
 
 # For each image (until the end of the list of images), calculate the number of black and white pixels and make a list that contains this information for each filename.
 
-for x in range(len(filenames)):
+for x in range(len(filenames)): #convert to binary
     _, binary = cv2.threshold(images[x], 127, 255, cv2.THRESH_BINARY)
 
     white = np.sum(binary == 255)
     black = np.sum(binary == 0)
 
-    white_counts.append(white)
+    white_counts.append(white) #count pixels
     black_counts.append(black)
 
 # Print the number of white and black pixels in each image.
 
 print(colored("Counts of pixel by color in each image", "yellow"))
 for x in range(len(filenames)):
-    print(colored(f"White pixels in image {x}: {white_counts[x]}", "white"))
+    print(colored(f"White pixels in image {x}: {white_counts[x]}", "white")) #print counts
     print(colored(f"Black pixels in image {x}: {black_counts[x]}", "black"))
     print()
 
@@ -65,7 +67,7 @@ for x in range(len(filenames)):
 
 for x in range(len(filenames)):
     white_percent = (
-        100 * (white_counts[x] / (black_counts[x] + white_counts[x])))
+        100 * (white_counts[x] / (black_counts[x] + white_counts[x]))) #compute the white pixel percentage
     white_percents.append(white_percent)
 
 # Print the filename (on one line in red font), and below that line print the percent white pixels and depth into the lung where the image was obtained
@@ -73,13 +75,13 @@ for x in range(len(filenames)):
 print(colored("Percent white px:", "yellow"))
 for x in range(len(filenames)):
     print(colored(f'{filenames[x]}:', "red"))
-    print(f'{white_percents[x]}% White | Depth: {depths[x]} microns')
+    print(f'{white_percents[x]}% White | Depth: {depths[x]} microns') #print the percents with depths
     print()
 
 '''Write your data to a .csv file'''
 
 # Create a DataFrame that includes the filenames, depths, and percentage of white pixels
-df = pd.DataFrame({
+df = pd.DataFrame({ #save into the csv
     'Filenames': filenames,
     'Depths': depths,
     'White percents': white_percents
@@ -93,8 +95,12 @@ print("The .csv file 'Percent_White_Pixels.csv' has been created.")
 
 '''the .csv writing subroutine ends here'''
 
+# Example: Timing the threshold operation specifically
+t = timeit.Timer(lambda: cv2.threshold(img, 127, 255, cv2.THRESH_BINARY))
+print(f"Thresholding took: {t.timeit(number=1000) / 1000:.6f} seconds per call")
 
-##############
+
+################
 # LECTURE 2: UNCOMMENT BELOW
 
 # # Interpolate a point: given a depth, find the corresponding white pixel percentage
